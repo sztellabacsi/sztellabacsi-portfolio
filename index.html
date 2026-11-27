@@ -17,6 +17,7 @@
             --text-muted: #777777;
             --border: #ece8e1;
             --accent-gold: #b39252;
+            --accent-gold-light: #dcc086;
             --font-title: 'Cormorant Garamond', serif;
             --font-body: 'Montserrat', sans-serif;
             --ease: cubic-bezier(0.25, 1, 0.5, 1);
@@ -55,7 +56,7 @@
             height: auto;
         }
 
-        /* HEADER */
+        /* HEADER - Alaphelyzetben (a videó felett) átlátszó és világos szövegű */
         header {
             position: fixed;
             top: 0;
@@ -66,11 +67,20 @@
             justify-content: space-between;
             align-items: center;
             z-index: 1000;
-            background: rgba(252, 251, 249, 0.92);
+            background: transparent;
+            border-bottom: 1px solid rgba(252, 251, 249, 0.15);
+            color: var(--bg);
+            transition: all 0.45s var(--ease);
+        }
+
+        /* HEADER - Görgetés után visszaáll az eredeti világos, áttetsző stílusra */
+        header.scrolled {
+            padding: 22px 7%;
+            background: rgba(252, 251, 249, 0.94);
             backdrop-filter: blur(14px);
             -webkit-backdrop-filter: blur(14px);
-            border-bottom: 1px solid rgba(236, 232, 225, 0.7);
-            transition: all 0.4s var(--ease);
+            border-bottom: 1px solid rgba(236, 232, 225, 0.8);
+            color: var(--text-main);
         }
 
         .logo {
@@ -99,12 +109,20 @@
             font-size: 0.75rem;
             letter-spacing: 2.5px;
             text-transform: uppercase;
-            color: var(--text-muted);
+            color: rgba(252, 251, 249, 0.85);
             transition: color 0.4s var(--ease);
             white-space: nowrap;
         }
 
         nav a:hover {
+            color: #ffffff;
+        }
+
+        header.scrolled nav a {
+            color: var(--text-muted);
+        }
+
+        header.scrolled nav a:hover {
             color: var(--text-main);
         }
 
@@ -112,8 +130,13 @@
         .lang-dropdown {
             position: relative;
             padding-left: 24px;
-            border-left: 1px solid var(--border);
+            border-left: 1px solid rgba(252, 251, 249, 0.25);
             z-index: 1002;
+            transition: border-color 0.45s var(--ease);
+        }
+
+        header.scrolled .lang-dropdown {
+            border-left-color: var(--border);
         }
 
         .lang-btn {
@@ -123,7 +146,7 @@
             font-size: 0.72rem;
             letter-spacing: 2px;
             text-transform: uppercase;
-            color: var(--text-main);
+            color: var(--bg);
             cursor: pointer;
             display: flex;
             align-items: center;
@@ -132,13 +155,25 @@
             transition: color 0.3s var(--ease);
         }
 
+        header.scrolled .lang-btn {
+            color: var(--text-main);
+        }
+
         .lang-btn:hover {
+            color: var(--accent-gold-light);
+        }
+
+        header.scrolled .lang-btn:hover {
             color: var(--accent-gold);
         }
 
         .lang-arrow {
             font-size: 0.6rem;
             transition: transform 0.3s var(--ease);
+            color: var(--accent-gold-light);
+        }
+
+        header.scrolled .lang-arrow {
             color: var(--accent-gold);
         }
 
@@ -161,7 +196,7 @@
             visibility: hidden;
             transform: translateY(-6px);
             transition: all 0.3s var(--ease);
-            box-shadow: 0 10px 30px rgba(0, 0, 0, 0.04);
+            box-shadow: 0 10px 30px rgba(0, 0, 0, 0.08);
         }
 
         .lang-dropdown.open .lang-menu {
@@ -192,12 +227,12 @@
             font-weight: 400;
         }
 
-        /* MOBIL HAMBURGER MENÜBE ÁGYAZOTT NYELVVÁLASZTÓ (Desktopon rejtett) */
+        /* MOBIL HAMBURGER MENÜBE ÁGYAZOTT NYELVVÁLASZTÓ */
         .mobile-lang-block {
             display: none;
         }
 
-        /* HAMBURGER ICON (Desktopon rejtett) */
+        /* HAMBURGER ICON */
         .hamburger {
             display: none;
             flex-direction: column;
@@ -215,9 +250,18 @@
             display: block;
             width: 100%;
             height: 1px;
-            background-color: var(--text-main);
+            background-color: var(--bg);
             transition: all 0.35s var(--ease);
             transform-origin: center;
+        }
+
+        header.scrolled .hamburger span,
+        header.menu-open .hamburger span {
+            background-color: var(--text-main);
+        }
+
+        header.menu-open .logo {
+            color: var(--text-main);
         }
 
         .hamburger.active span:nth-child(1) {
@@ -230,8 +274,9 @@
             transform: translateY(-7.5px) rotate(-45deg);
         }
 
-        /* HERO SECTION */
+        /* HERO SECTION VIDEÓVAL */
         .hero {
+            position: relative;
             min-height: 100vh;
             min-height: 100svh;
             width: 100%;
@@ -240,34 +285,82 @@
             justify-content: center;
             align-items: center;
             text-align: center;
-            padding: 120px 6% 60px;
+            padding: 130px 6% 70px;
+            overflow: hidden;
+            background-color: #141312; /* Fallback szín betöltés közben */
+            color: var(--bg);
+        }
+
+        .hero-video {
+            position: absolute;
+            top: 50%;
+            left: 50%;
+            min-width: 100%;
+            min-height: 100%;
+            width: 100%;
+            height: 100%;
+            object-fit: cover;
+            transform: translate(-50%, -50%);
+            z-index: 0;
+            pointer-events: none;
+        }
+
+        /* Finom, művészi sötétítő fátyol a tökéletes olvashatóságért */
+        .hero-overlay {
+            position: absolute;
+            inset: 0;
+            background: radial-gradient(
+                circle at center,
+                rgba(17, 16, 15, 0.38) 0%,
+                rgba(17, 16, 15, 0.65) 100%
+            );
+            z-index: 1;
+            pointer-events: none;
+        }
+
+        .hero-content {
+            position: relative;
+            z-index: 2;
+            max-width: 900px;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
         }
 
         .hero-sub {
             font-size: 0.75rem;
-            letter-spacing: 4px;
+            letter-spacing: 4.5px;
             text-transform: uppercase;
-            color: var(--accent-gold);
-            margin-bottom: 22px;
+            color: var(--accent-gold-light);
+            margin-bottom: 24px;
             display: block;
+            opacity: 0;
+            animation: fadeUp 1.1s var(--ease) 0.2s forwards;
         }
 
         .hero-title {
             font-family: var(--font-title);
-            font-size: clamp(2rem, 6vw, 4.6rem);
+            font-size: clamp(2.2rem, 6vw, 4.8rem);
             font-weight: 300;
-            line-height: 1.18;
+            line-height: 1.15;
             max-width: 900px;
             margin-bottom: 26px;
-            letter-spacing: 0.5px;
+            letter-spacing: 0.8px;
+            color: #ffffff;
+            text-shadow: 0 4px 28px rgba(0, 0, 0, 0.25);
+            opacity: 0;
+            animation: fadeUp 1.1s var(--ease) 0.45s forwards;
         }
 
         .hero-desc {
             max-width: 580px;
-            font-size: 0.95rem;
-            color: var(--text-muted);
-            margin-bottom: 45px;
+            font-size: 0.98rem;
+            color: rgba(252, 251, 249, 0.86);
+            margin-bottom: 48px;
             font-weight: 300;
+            letter-spacing: 0.6px;
+            opacity: 0;
+            animation: fadeUp 1.1s var(--ease) 0.7s forwards;
         }
 
         /* BUTTONS */
@@ -287,6 +380,61 @@
         .btn-minimal:hover {
             background-color: var(--text-main);
             color: var(--bg);
+        }
+
+        /* Hero videó feletti elegáns áttetsző gomb */
+        .btn-hero {
+            border-color: rgba(252, 251, 249, 0.75);
+            color: #ffffff;
+            background: rgba(17, 17, 17, 0.15);
+            backdrop-filter: blur(4px);
+            -webkit-backdrop-filter: blur(4px);
+            opacity: 0;
+            animation: fadeUp 1.1s var(--ease) 0.9s forwards;
+        }
+
+        .btn-hero:hover {
+            background-color: var(--bg);
+            border-color: var(--bg);
+            color: var(--text-main);
+        }
+
+        /* Finom görgetésre ösztönző vonal a hero alján */
+        .scroll-cue {
+            position: absolute;
+            bottom: 28px;
+            left: 50%;
+            transform: translateX(-50%);
+            z-index: 2;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            gap: 10px;
+            opacity: 0;
+            animation: fadeIn 1.2s var(--ease) 1.3s forwards;
+        }
+
+        .scroll-cue span {
+            width: 1px;
+            height: 42px;
+            background: linear-gradient(to bottom, rgba(220, 192, 134, 0.9), transparent);
+            display: block;
+        }
+
+        @keyframes fadeUp {
+            from {
+                opacity: 0;
+                transform: translateY(18px);
+            }
+            to {
+                opacity: 1;
+                transform: translateY(0);
+            }
+        }
+
+        @keyframes fadeIn {
+            from { opacity: 0; }
+            to { opacity: 1; }
         }
 
         /* SECTIONS */
@@ -552,11 +700,10 @@
 
         /* RESPONSIVE & HAMBURGER MENÜBE ÁGYAZOTT NYELVVÁLASZTÓ */
         @media (max-width: 1024px) {
-            header {
+            header, header.scrolled {
                 padding: 20px 6%;
             }
 
-            /* A desktopos lenyíló eltűnik a fejlécből, így csak a logó és a hamburger marad */
             .lang-dropdown {
                 display: none;
             }
@@ -607,7 +754,6 @@
                 text-transform: none;
             }
 
-            /* Hamburger menü aljába ágyazott nyelvválasztó blokk */
             .mobile-lang-block {
                 display: flex;
                 flex-direction: column;
@@ -669,7 +815,7 @@
 
         /* IPHONE SE & KIS KIJELZŐK */
         @media (max-width: 480px) {
-            header {
+            header, header.scrolled {
                 padding: 18px 5%;
             }
             .logo {
@@ -697,7 +843,7 @@
                 padding-top: 22px;
             }
             .hero {
-                padding: 100px 5% 50px;
+                padding: 100px 5% 65px;
             }
             .hero-sub {
                 font-size: 0.65rem;
@@ -705,7 +851,7 @@
                 margin-bottom: 18px;
             }
             .hero-title {
-                font-size: 2rem;
+                font-size: 2.15rem;
                 margin-bottom: 20px;
             }
             .hero-desc {
@@ -716,6 +862,9 @@
                 width: 100%;
                 padding: 16px 20px;
                 letter-spacing: 2.5px;
+            }
+            .scroll-cue {
+                display: none;
             }
             .section-meta {
                 margin-bottom: 45px;
@@ -759,7 +908,7 @@
 <body>
 
     <!-- HEADER -->
-    <header>
+    <header id="mainHeader">
         <div class="logo"><a href="index.html">Sztella Bácsi</a></div>
         
         <div class="header-right">
@@ -787,7 +936,7 @@
                 </div>
             </nav>
 
-            <!-- DESKTOP LENYÍLÓ NYELVVÁLASZTÓ (Csak nagyobb képernyőn látszik) -->
+            <!-- DESKTOP LENYÍLÓ NYELVVÁLASZTÓ -->
             <div class="lang-dropdown" id="langDropdown">
                 <button class="lang-btn" onclick="toggleLangMenu(event)" aria-label="Nyelv kiválasztása">
                     HU <span class="lang-arrow">&#9662;</span>
@@ -811,12 +960,28 @@
         </div>
     </header>
 
-    <!-- HERO -->
+    <!-- HERO VIDEÓVAL -->
     <section class="hero">
-        <span class="hero-sub">Exkluzív Képzőművészeti Katalógus</span>
-        <h1 class="hero-title">Karakteres szimbiózis a terekben.</h1>
-        <p class="hero-desc">Válogatott festmények, plasztikák és lámpa-szobrok.</p>
-        <a href="#gallery" class="btn-minimal">Katalógus Megtekintése</a>
+        <!-- Háttérvideó: cseréld ki a 'videos/hero.mp4' útvonalat a saját videódra -->
+        <video class="hero-video" autoplay muted loop playsinline poster="images/dekor.png">
+            <source src="videos/hero.mp4" type="video/mp4">
+        </video>
+
+        <!-- Finom sötétítő réteg -->
+        <div class="hero-overlay"></div>
+
+        <!-- Elegáns szövegek -->
+        <div class="hero-content">
+            <span class="hero-sub">Exkluzív Képzőművészeti Katalógus</span>
+            <h1 class="hero-title">Karakteres szimbiózis a terekben.</h1>
+            <p class="hero-desc">Válogatott festmények, plasztikák és lámpa-szobrok.</p>
+            <a href="#gallery" class="btn-minimal btn-hero">Katalógus Megtekintése</a>
+        </div>
+
+        <!-- Finom görgetés-jelző -->
+        <a href="#about" class="scroll-cue" aria-label="Tovább a tartalomhoz">
+            <span></span>
+        </a>
     </section>
 
     <!-- PHILOSOPHY / ABOUT -->
@@ -1024,6 +1189,18 @@
 
     <!-- JAVASCRIPT LOGIKA -->
     <script>
+        // Fejléc színváltása görgetéskor (videó felett átlátszó, alatta világos)
+        const mainHeader = document.getElementById('mainHeader');
+        function handleHeaderScroll() {
+            if (window.scrollY > 60) {
+                mainHeader.classList.add('scrolled');
+            } else {
+                mainHeader.classList.remove('scrolled');
+            }
+        }
+        window.addEventListener('scroll', handleHeaderScroll, { passive: true });
+        handleHeaderScroll();
+
         // Desktop lenyíló nyelvválasztó kezelése
         function toggleLangMenu(event) {
             event.stopPropagation();
@@ -1043,6 +1220,7 @@
             const btn = document.getElementById('hamburgerBtn');
             nav.classList.toggle('open');
             btn.classList.toggle('active');
+            mainHeader.classList.toggle('menu-open');
             
             if (nav.classList.contains('open')) {
                 document.body.style.overflow = 'hidden';
@@ -1056,6 +1234,7 @@
             const btn = document.getElementById('hamburgerBtn');
             nav.classList.remove('open');
             btn.classList.remove('active');
+            mainHeader.classList.remove('menu-open');
             document.body.style.overflow = '';
         }
 
